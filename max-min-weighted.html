@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Max-Min 加權逆模糊關係求解計算器（W-L1 距離）</title>
+  <style>
+    :root {
+      --bg-page: #f0f7ff;
+      --bg-card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-hover: #172b66;
+      --btn-random: #b45309;
+      --btn-random-hover: #92400e;
+      --btn-clear: #64748b;
+      --btn-clear-hover: #475569;
+      --secondary: #1e293b;
+      --border: #94a3b8;
+      --border-light: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-bg: #dbeafe;
+      --accent-border: #93c5fd;
+      --banner-blue-bg: #e0f2fe;
+      --banner-blue-text: #0c4a6e;
+      --banner-blue-border: #7dd3fc;
+      --banner-red-bg: #fee2e2;
+      --banner-red-text: #7f1d1d;
+      --banner-red-border: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", "Microsoft JhengHei", -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 28px;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.62;
+    }
+
+    .container {
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--bg-card);
+      border-left: 8px solid var(--primary);
+      border-top: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      padding: 16px 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.72rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    .paper-source-toggle {
+      padding: 6px 14px;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 6px;
+      background-color: #eff6ff;
+      color: var(--primary);
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .paper-source-toggle:hover {
+      background-color: var(--accent-bg);
+    }
+
+    .paper-source-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-light);
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      line-height: 1.68;
+    }
+
+    .paper-source-panel.open {
+      display: block;
+    }
+
+    .paper-source-panel p {
+      margin: 4px 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.06);
+    }
+
+    .card-title {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0 0 14px 0;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    .section-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    .section-header-bar .card-title {
+      margin: 0;
+      padding: 0;
+      border-bottom: none;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-meaning-toggle {
+      padding: 5px 12px;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 5px;
+      background-color: #f8fafc;
+      color: var(--primary);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .inline-meaning-toggle:hover {
+      background-color: var(--accent-bg);
+    }
+
+    .section-collapse-btn {
+      padding: 5px 13px;
+      border: 1.5px solid var(--primary);
+      border-radius: 5px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .section-collapse-btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .meaning-panel {
+      display: none;
+      margin-bottom: 14px;
+      padding: 13px 16px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-light);
+      border-radius: 6px;
+      font-size: 0.99rem;
+      color: var(--text-main);
+    }
+
+    .meaning-panel.open {
+      display: block;
+    }
+
+    .meaning-panel p {
+      margin: 6px 0;
+    }
+
+    .meaning-panel sub,
+    .meaning-panel sup {
+      font-size: 0.76em;
+      line-height: 0;
+    }
+
+    .meaning-symbol-list {
+      margin: 6px 0 4px 0;
+      padding-left: 20px;
+    }
+
+    .meaning-symbol-list li {
+      margin-bottom: 5px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 78px;
+      padding: 7px 9px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    select {
+      padding: 8px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: 600;
+      background-color: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      font-size: 1.08rem;
+      padding: 11px 24px;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-random {
+      background-color: var(--btn-random);
+    }
+
+    .btn-random:hover {
+      background-color: var(--btn-random-hover);
+    }
+
+    .btn-clear {
+      background-color: var(--btn-clear);
+    }
+
+    .btn-clear:hover {
+      background-color: var(--btn-clear-hover);
+    }
+
+    .btn-subtle {
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      background-color: #334155;
+    }
+
+    .btn-subtle:hover {
+      background-color: #1e293b;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      font-size: 1.02rem;
+    }
+
+    .input-matrices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+
+    .input-matrix-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 14px 16px;
+      background: #f8fafc;
+    }
+
+    .input-matrix-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-matrix-label {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .input-matrix-hint {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .weight-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .matrix-wrapper {
+      overflow-x: auto;
+      margin-bottom: 8px;
+      padding: 4px 2px;
+    }
+
+    .matrix-bracket-box {
+      display: inline-block;
+      padding: 6px 14px;
+      border-left: 2.5px solid #475569;
+      border-right: 2.5px solid #475569;
+      border-radius: 8px;
+      background: transparent;
+    }
+
+    table.matrix-table {
+      border-collapse: separate;
+      border-spacing: 14px 8px;
+      width: auto;
+      background: transparent;
+    }
+
+    table.matrix-table td {
+      border: none !important;
+      padding: 2px 6px;
+      text-align: center;
+      font-size: 1.06rem;
+      background: transparent !important;
+    }
+
+    table.matrix-input-table {
+      border-collapse: separate;
+      border-spacing: 8px 6px;
+      width: auto;
+      background: transparent;
+    }
+
+    table.matrix-input-table td {
+      border: none !important;
+      padding: 0;
+      text-align: center;
+      background: transparent !important;
+    }
+
+    table.matrix-input-table input {
+      width: 74px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 4px;
+      font-size: 1.04rem;
+      background: #ffffff;
+    }
+
+    table.matrix-input-table input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .status-banner {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 11px 18px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .banner-consistent {
+      background-color: var(--banner-blue-bg);
+      color: var(--banner-blue-text);
+      border: 1.5px solid var(--banner-blue-border);
+    }
+
+    .banner-consistent .status-sep {
+      color: #38bdf8;
+    }
+
+    .banner-inconsistent {
+      background-color: var(--banner-red-bg);
+      color: var(--banner-red-text);
+      border: 1.5px solid var(--banner-red-border);
+    }
+
+    .banner-inconsistent .status-sep {
+      color: #f87171;
+    }
+
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+    }
+
+    .status-sep {
+      font-weight: 400;
+      user-select: none;
+    }
+
+    .q-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .q-group-card {
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 16px 20px;
+      background: #f8fafc;
+    }
+
+    .q-group-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 14px 0;
+      padding-bottom: 9px;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    .q-group-name {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .sync-status-tag-ok,
+    .sync-status-tag-warn {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      width: fit-content;
+      flex-shrink: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.35;
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+
+    .sync-status-tag-ok {
+      background-color: var(--banner-blue-bg);
+      color: var(--banner-blue-text);
+      border: 1.5px solid var(--banner-blue-border);
+    }
+
+    .sync-status-tag-warn {
+      background-color: var(--banner-red-bg);
+      color: var(--banner-red-text);
+      border: 1.5px solid var(--banner-red-border);
+    }
+
+    .param-hint-tag {
+      font-size: 0.94rem;
+      color: var(--text-main);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: 5px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      line-height: 1.58;
+    }
+
+    .param-hint-tag strong,
+    .param-hint-tag sub {
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .param-hint-tag sub {
+      font-size: 0.78em;
+      line-height: 0;
+    }
+
+    .group-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .group-split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .split-col-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+
+    .split-col-heading {
+      margin: 0 0 12px 0;
+      padding-bottom: 7px;
+      border-bottom: 1.5px solid #e2e8f0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .inner-matrix-block {
+      margin-bottom: 10px;
+    }
+
+    .inner-sub-label {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--secondary);
+      margin: 0 0 6px 0;
+    }
+
+    .right-q-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .right-q-pair-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .q-compose-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px 14px;
+      background: #f8fafc;
+    }
+
+    .compose-result-divider {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    details.verify-details {
+      margin-top: 10px;
+      border-top: 1px dashed #94a3b8;
+      padding-top: 8px;
+    }
+
+    details.verify-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.96rem;
+      user-select: none;
+      padding: 2px 0;
+    }
+
+    .compose-step-panel {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .compose-step-heading {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.94rem;
+    }
+
+    .compose-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .compose-step-row {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.88rem;
+    }
+
+    .compose-pos-badge {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #e0e7ff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .compose-expr-text {
+      color: var(--text-main);
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    .compose-res-pill {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-weight: 800;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    table.range-align-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    table.range-align-table td {
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 6px 9px;
+      vertical-align: middle;
+    }
+
+    table.range-align-table td.pos-col {
+      width: 68px;
+      white-space: nowrap;
+      font-family: "Consolas", "Courier New", monospace;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    table.range-align-table td.interval-col {
+      width: 125px;
+      white-space: nowrap;
+      font-family: "Consolas", "Courier New", monospace;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+    }
+
+    table.range-align-table td.desc-col {
+      color: var(--secondary);
+    }
+
+    .embedded-drawer {
+      border: 1.5px solid var(--border-light);
+      border-radius: 6px;
+      background: #f8fafc;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .embedded-drawer-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      background: #f1f5f9;
+    }
+
+    .embedded-drawer-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .embedded-drawer-body {
+      display: none;
+      padding: 16px 18px;
+      background: #ffffff;
+      border-top: 1.5px solid var(--border-light);
+    }
+
+    .embedded-drawer-body.open {
+      display: block;
+    }
+
+    .step-boundary-box {
+      border: 1.5px solid #cbd5e1;
+      border-left: 6px solid #475569;
+      border-radius: 5px;
+      padding: 11px 15px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .iteration-card {
+      border: 1.5px solid #cbd5e1;
+      border-left: 6px solid var(--primary);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    .iteration-header {
+      font-weight: 800;
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-main);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 0.92rem;
+      background: var(--accent-bg);
+      color: var(--primary);
+      border: 1px solid var(--accent-border);
+      font-weight: 700;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(190px, 1fr));
+      gap: 9px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metrics-grid-wide {
+      grid-column: 1 / -1;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .metric-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 0.99rem;
+    }
+
+    .metric-label {
+      font-weight: 700;
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+
+    .metric-val {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.01rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: right;
+    }
+
+    .e-list-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .e-chip {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.96rem;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 3px 9px;
+      color: var(--text-main);
+    }
+
+    .branches-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .solution-branch {
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      font-size: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .mono {
+      font-family: "Consolas", "Courier New", monospace;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .interval-cell {
+      font-family: "Consolas", "Courier New", monospace;
+      font-weight: 700;
+      font-size: 1.04rem;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .interval-sub-note {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 1px;
+    }
+
+    .interval-sub-note strong,
+    .interval-sub-note sub {
+      font-weight: 900;
+    }
+
+    .interval-sub-note sub {
+      font-size: 0.8em;
+      line-height: 0;
+    }
+
+    .hamming-total-box {
+      padding: 15px 18px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-light);
+      font-size: 1.1rem;
+    }
+
+    .hamming-row-list {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+      font-size: 1.02rem;
+    }
+
+    .hamming-row-list li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top-row">
+        <h1>Max-Min 加權逆模糊關係求解計算器</h1>
+        <button type="button" class="paper-source-toggle" id="paperSourceBtn" onclick="togglePaperSource()">
+          論文來源 ▾
+        </button>
+      </div>
+      <div id="paperSourcePanel" class="paper-source-panel">
+        <p><strong>論文名稱：</strong>Algebraic formulae for solving systems of max-min inverse fuzzy relational equations</p>
+        <p><strong>作者與期刊：</strong>Ching-Feng Wen, Yan-Kuen Wu, Zhaowen Li（Information Sciences, Vol. 622, 2023, pp. 1162–1183）</p>
+      </div>
+    </header>
+
+    <!-- 輸入設定區 -->
+    <section class="card">
+      <h2 class="card-title">矩陣 A 與權重矩陣 W 設定</h2>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="rowsInput">A 列數 (m)：</label>
+          <input type="number" id="rowsInput" min="1" value="3" onchange="syncMatrixSize()" />
+        </div>
+        <div class="control-group">
+          <label for="colsInput">A 行數 / W 維度 (n)：</label>
+          <input type="number" id="colsInput" min="1" value="3" onchange="syncMatrixSize()" />
+        </div>
+        <select id="randomModeSelect" aria-label="隨機產生解類型設定">
+          <option value="auto" selected>隨機：一般隨機</option>
+          <option value="consistent">隨機：確保有精確解</option>
+          <option value="inconsistent">隨機：確保無精確解</option>
+        </select>
+        <button type="button" class="btn-random" onclick="fillRandomMatrix()">隨機產生數值</button>
+        <button type="button" class="btn-clear" onclick="clearMatrix()">清除歸零</button>
+      </div>
+
+      <div class="preset-row">
+        <label for="presetSelect"><strong>論文範例載入：</strong></label>
+        <select id="presetSelect" onchange="handlePresetChange()">
+          <option value="" selected>-- 請選擇範例 --</option>
+          <option value="ex31">Example 3.1（3×3，W 權重不相容，總距離 = 1.68）</option>
+          <option value="ex32">Example 3.2（4×4，W 權重不相容，總距離 = 2.02）</option>
+        </select>
+      </div>
+
+      <div class="input-matrices-grid">
+        <div class="input-matrix-box">
+          <div class="input-matrix-header">
+            <span class="input-matrix-label">輸入模糊矩陣 A（m × n，數值 0～1）</span>
+          </div>
+          <div class="input-matrix-hint">對應系統 Q &circ; A &approx; I（或 Q &circ; A = I），其中 Q 為 n × m 矩陣。</div>
+          <div class="matrix-wrapper" id="matrixContainer"></div>
+        </div>
+
+        <div class="input-matrix-box">
+          <div class="input-matrix-header">
+            <span class="input-matrix-label">權重矩陣 W（n × n，正實數 w<sub>ij</sub> &gt; 0）</span>
+            <div class="weight-quick-actions">
+              <button type="button" class="btn-subtle" onclick="setUniformWeights(1)">全部設為 1</button>
+              <button type="button" class="btn-random" style="padding: 6px 12px; font-size: 0.92rem;" onclick="fillRandomWeights()">隨機正權重</button>
+            </div>
+          </div>
+          <div class="input-matrix-hint">第 k 列權重向量 W<sub>(k)</sub> 用於衡量第 k 列子問題各分量的加權 L<sub>1</sub> 誤差。</div>
+          <div class="matrix-wrapper" id="weightMatrixContainer"></div>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" class="btn-primary" onclick="runWeightedSolver()">執行計算結果</button>
+      </div>
+    </section>
+
+    <!-- 整合主結果區 -->
+    <section class="card" id="qResultSection" style="display: none;">
+      <div class="section-header-bar">
+        <h2 class="card-title">Q 矩陣求解結果（加權 W-L<sub>1</sub> 準則）</h2>
+        <div class="header-actions">
+          <button type="button" class="inline-meaning-toggle" onclick="toggleMeaning('meaningPanel1')">意義說明 ▾</button>
+        </div>
+      </div>
+      <div id="meaningPanel1" class="meaning-panel"></div>
+      <div id="systemStatusBanner"></div>
+
+      <div class="q-stack" id="qUnifiedGroupsContainer"></div>
+
+      <!-- 內嵌折疊區塊 1：逐列求解步驟（依 Section 2 & Section 3） -->
+      <div class="embedded-drawer">
+        <div class="embedded-drawer-header">
+          <div class="embedded-drawer-title">
+            <span>逐列求解步驟（Section 2 &amp; Section 3）</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="inline-meaning-toggle" onclick="toggleDrawerMeaning('meaningPanel2', 'stepsBody', 'stepsToggleBtn')">意義說明 ▾</button>
+            <button type="button" class="section-collapse-btn" id="stepsToggleBtn" onclick="toggleDrawer('stepsBody', 'stepsToggleBtn')">展開步驟 ▾</button>
+          </div>
+        </div>
+        <div id="stepsBody" class="embedded-drawer-body">
+          <div id="meaningPanel2" class="meaning-panel">
+            <p><strong>第 2 節與第 3 節核心符號說明：</strong></p>
+            <ul class="meaning-symbol-list">
+              <li><strong>k（子問題與權重列索引）：</strong>將 Q &circ; A = I 拆解為 k = 1, …, n 個子問題 Q<sub>(k)</sub> &circ; A = e<sub>k</sub>，並將 A 與 W<sub>(k)</sub> 交換第 1 與第 k 欄／分量得到 A<sup>(1,k)</sup> 與 W<sub>(k)</sub><sup>(1,k)</sup>。</li>
+              <li><strong>D<sub>i</sub>(w)（加權判別指標）：</strong>在調整後的子問題中，針對第 i 列計算 D<sub>i</sub>(w) = &minus;w<sub>1</sub>a<sub>i1</sub> + &sum;<sub>j=2</sub><sup>n</sup> w<sub>j</sub>(a<sub>ij</sub> &and; a<sub>i1</sub>)，決定該列誤差門檻與適用代數公式。</li>
+              <li><strong>最小值 min D<sub>i</sub>(w) 與 I&#772;(w)：</strong>找出使 D<sub>i</sub>(w) 達到最小值的列索引集合 I&#772;(w) = argmin<sub>i</sub> D<sub>i</sub>(w)。</li>
+              <li><strong>E<sub>&alpha;</sub>(w) 與最小加權距離：</strong>當 min D<sub>i</sub>(w) &lt; 0 時，E<sub>&alpha;</sub>(w) = w<sub>1</sub> + D<sub>&alpha;</sub>(w)；當 min D<sub>i</sub>(w) &ge; 0 時，本列最小加權 L<sub>1</sub> 距離為 w<sub>1</sub>。</li>
+              <li><strong>&alpha;（主導列索引）：</strong>從候選集合 I&#772;(w) 選取 &alpha;，依定理 2.2–2.5 與公式 AF-II-1～AF-III-4 求得最佳 W-L<sub>1</sub> 近似解分量。</li>
+            </ul>
+          </div>
+          <div id="iterationsContainer"></div>
+        </div>
+      </div>
+
+      <!-- 內嵌折疊區塊 2：加權 Hamming / L1 距離 -->
+      <div class="embedded-drawer">
+        <div class="embedded-drawer-header">
+          <div class="embedded-drawer-title">
+            <span>加權 L<sub>1</sub> 距離 &#x1D507;<sub>1</sub>(W, Q&circ;A, I)</span>
+            <span class="badge" id="hammingQuickBadge">總距離 = 0</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="inline-meaning-toggle" onclick="toggleDrawerMeaning('meaningPanel3', 'hammingBody', 'hammingToggleBtn')">意義說明 ▾</button>
+            <button type="button" class="section-collapse-btn" id="hammingToggleBtn" onclick="toggleDrawer('hammingBody', 'hammingToggleBtn')">展開步驟 ▾</button>
+          </div>
+        </div>
+        <div id="hammingBody" class="embedded-drawer-body">
+          <div id="meaningPanel3" class="meaning-panel">
+            <p><strong>什麼是加權 L<sub>1</sub> 距離 &#x1D507;<sub>1</sub>(W, Q&circ;A, I)？</strong>依定義 3.1 與式 (34)，它是各列子問題加權 L<sub>1</sub> 距離 &sum;<sub>k=1</sub><sup>n</sup> &#x1D507;<sub>1</sub>(W<sub>(k)</sub>, Q<sub>(k)</sub><sup>*</sup>&circ;A, e<sub>k</sub>) 的總和。</p>
+            <p><strong>權重 W 的作用是什麼？</strong>調整 w<sub>ij</sub> 可以凸顯或降低特定欄位的誤差比重，並有助於在無精確解時避免產生全零列解。</p>
+          </div>
+          <div id="hammingContainer"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const EPS = 1e-9;
+
+    function togglePaperSource() {
+      const panel = document.getElementById("paperSourcePanel");
+      const btn = document.getElementById("paperSourceBtn");
+      if (!panel || !btn) return;
+      const isOpen = panel.classList.toggle("open");
+      btn.textContent = isOpen ? "論文來源 ▴" : "論文來源 ▾";
+    }
+
+    function toggleMeaning(panelId) {
+      const el = document.getElementById(panelId);
+      if (el) {
+        el.classList.toggle("open");
+      }
+    }
+
+    function toggleDrawer(bodyId, btnId) {
+      const body = document.getElementById(bodyId);
+      const btn = document.getElementById(btnId);
+      if (!body || !btn) return;
+      const isOpen = body.classList.toggle("open");
+      if (isOpen) {
+        btn.textContent = btn.textContent.replace("展開", "收合").replace("▾", "▴");
+      } else {
+        btn.textContent = btn.textContent.replace("收合", "展開").replace("▴", "▾");
+      }
+    }
+
+    function toggleDrawerMeaning(panelId, bodyId, btnId) {
+      const body = document.getElementById(bodyId);
+      if (body && !body.classList.contains("open")) {
+        toggleDrawer(bodyId, btnId);
+      }
+      toggleMeaning(panelId);
+    }
+
+    function roundVal(v) {
+      if (Math.abs(v) < EPS) return 0;
+      return Math.round(v * 1000000) / 1000000;
+    }
+
+    function fmtNum(v) {
+      return Number(roundVal(v)).toString();
+    }
+
+    function fmtBracketInterval(low, high) {
+      const l = roundVal(low);
+      const h = roundVal(high);
+      if (Math.abs(l - h) < EPS) {
+        return fmtNum(l);
+      }
+      return `[${fmtNum(l)}, ${fmtNum(h)}]`;
+    }
+
+    function fmtCellWithParam(cell, rowIndex) {
+      const baseText = fmtBracketInterval(cell.low, cell.high);
+      if (cell.coupledTo !== undefined && cell.coupledTo !== null) {
+        const refLabel = `<strong>q<sub>${rowIndex + 1},${cell.coupledTo + 1}</sub></strong>`;
+        return `${baseText}<span class="interval-sub-note">(&le; ${refLabel})</span>`;
+      }
+      return baseText;
+    }
+
+    function fmtRangePhrase(cell, rowIndex) {
+      const l = roundVal(cell.low);
+      const h = roundVal(cell.high);
+      let phrase = Math.abs(l - h) < EPS
+        ? `固定為 ${fmtNum(l)}`
+        : `範圍：${fmtNum(l)} 到 ${fmtNum(h)}`;
+
+      if (cell.coupledTo !== undefined && cell.coupledTo !== null) {
+        const refLabel = `<strong>q<sub>${rowIndex + 1},${cell.coupledTo + 1}</sub></strong>`;
+        phrase += `（會跟著同列主導值變動，不可超過 ${refLabel}）`;
+      }
+      return phrase;
+    }
+
+    function matricesEqual(M1, M2) {
+      if (M1.length !== M2.length) return false;
+      for (let i = 0; i < M1.length; i++) {
+        if (M1[i].length !== M2[i].length) return false;
+        for (let j = 0; j < M1[i].length; j++) {
+          if (Math.abs(M1[i][j] - M2[i][j]) > EPS) return false;
+        }
+      }
+      return true;
+    }
+
+    function readExistingMatrixValues(prefix) {
+      const inputs = document.querySelectorAll(`input[id^="${prefix}_"]`);
+      if (inputs.length === 0) return null;
+      const oldRows = [];
+      inputs.forEach(inp => {
+        const parts = inp.id.split("_");
+        const r = parseInt(parts[1], 10);
+        const c = parseInt(parts[2], 10);
+        if (!oldRows[r]) oldRows[r] = [];
+        const val = parseFloat(inp.value);
+        oldRows[r][c] = isNaN(val) ? 0 : val;
+      });
+      return oldRows;
+    }
+
+    function buildMatrixInputs(m, n, data = null) {
+      const container = document.getElementById("matrixContainer");
+      let html = `<div class="matrix-bracket-box"><table class="matrix-input-table"><tbody>`;
+      for (let i = 0; i < m; i++) {
+        html += `<tr>`;
+        for (let j = 0; j < n; j++) {
+          const val = data && data[i] && data[i][j] !== undefined ? data[i][j] : 0;
+          html += `<td><input type="number" id="cell_${i}_${j}" min="0" max="1" step="0.01" value="${val}" /></td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table></div>`;
+      container.innerHTML = html;
+    }
+
+    function buildWeightInputs(n, wData = null) {
+      const container = document.getElementById("weightMatrixContainer");
+      let html = `<div class="matrix-bracket-box"><table class="matrix-input-table"><tbody>`;
+      for (let i = 0; i < n; i++) {
+        html += `<tr>`;
+        for (let j = 0; j < n; j++) {
+          const val = wData && wData[i] && wData[i][j] !== undefined ? wData[i][j] : 1;
+          html += `<td><input type="number" id="wcell_${i}_${j}" min="0.01" step="0.1" value="${val}" /></td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table></div>`;
+      container.innerHTML = html;
+    }
+
+    function syncMatrixSize() {
+      const m = parseInt(document.getElementById("rowsInput").value, 10);
+      const n = parseInt(document.getElementById("colsInput").value, 10);
+      if (isNaN(m) || isNaN(n) || m < 1 || n < 1) {
+        alert("列數與行數請輸入大於或等於 1 的整數。");
+        return;
+      }
+      const existingA = readExistingMatrixValues("cell");
+      const existingW = readExistingMatrixValues("wcell");
+
+      const preservedA = Array.from({ length: m }, (_, i) =>
+        Array.from({ length: n }, (_, j) =>
+          existingA && existingA[i] && existingA[i][j] !== undefined ? existingA[i][j] : 0
+        )
+      );
+      const preservedW = Array.from({ length: n }, (_, i) =>
+        Array.from({ length: n }, (_, j) =>
+          existingW && existingW[i] && existingW[i][j] !== undefined && existingW[i][j] > 0
+            ? existingW[i][j]
+            : 1
+        )
+      );
+
+      document.getElementById("presetSelect").value = "";
+      buildMatrixInputs(m, n, preservedA);
+      buildWeightInputs(n, preservedW);
+    }
+
+    function rand01() {
+      return Math.round(Math.random() * 10) / 10;
+    }
+
+    function randPositiveWeight() {
+      const v = Math.round((0.2 + Math.random() * 1.8) * 10) / 10;
+      return Math.max(0.1, v);
+    }
+
+    function setUniformWeights(val = 1) {
+      const n = parseInt(document.getElementById("colsInput").value, 10);
+      if (isNaN(n) || n < 1) return;
+      const wData = Array.from({ length: n }, () => Array.from({ length: n }, () => val));
+      buildWeightInputs(n, wData);
+    }
+
+    function fillRandomWeights() {
+      const n = parseInt(document.getElementById("colsInput").value, 10);
+      if (isNaN(n) || n < 1) return;
+      const wData = Array.from({ length: n }, () =>
+        Array.from({ length: n }, () => randPositiveWeight())
+      );
+      buildWeightInputs(n, wData);
+    }
+
+    function isUnitRow(row, n) {
+      const onesCount = row.filter(v => Math.abs(v - 1) < EPS).length;
+      const zeroCount = row.filter(v => Math.abs(v) < EPS).length;
+      return onesCount === 1 && zeroCount === n - 1;
+    }
+
+    function sanitizeNoIdentityRow(row, n) {
+      if (isUnitRow(row, n)) {
+        const oneIdx = row.findIndex(v => Math.abs(v - 1) < EPS);
+        const otherIdx = n > 1 ? (oneIdx + 1) % n : 0;
+        if (n > 1) {
+          row[otherIdx] = rand01() || 0.4;
+        } else {
+          row[0] = Math.min(0.9, Math.max(0.1, rand01() || 0.5));
+        }
+      }
+      return row;
+    }
+
+    function fillRandomMatrix() {
+      const m = parseInt(document.getElementById("rowsInput").value, 10);
+      const n = parseInt(document.getElementById("colsInput").value, 10);
+      if (isNaN(m) || isNaN(n) || m < 1 || n < 1) {
+        alert("列數與行數請輸入大於或等於 1 的整數。");
+        return;
+      }
+
+      const mode = document.getElementById("randomModeSelect").value;
+      if (mode === "consistent" && m < n) {
+        alert(`當列數（${m}）小於行數（${n}）時，系統必定無精確解。請將列數設為大於或等於行數，再產生有精確解的矩陣。`);
+        return;
+      }
+
+      document.getElementById("presetSelect").value = "";
+      let data = Array.from({ length: m }, () =>
+        Array.from({ length: n }, () => rand01())
+      );
+
+      if (mode === "consistent") {
+        const identityRows = Array.from({ length: n }, (_, k) =>
+          Array.from({ length: n }, (_, j) => (j === k ? 1 : 0))
+        );
+        const rowIndices = Array.from({ length: m }, (_, i) => i);
+        for (let i = rowIndices.length - 1; i > 0; i--) {
+          const r = Math.floor(Math.random() * (i + 1));
+          [rowIndices[i], rowIndices[r]] = [rowIndices[r], rowIndices[i]];
+        }
+        for (let k = 0; k < n; k++) {
+          data[rowIndices[k]] = [...identityRows[k]];
+        }
+        for (let extra = n; extra < m; extra++) {
+          if (Math.random() < 0.35) {
+            const dupCol = Math.floor(Math.random() * n);
+            data[rowIndices[extra]] = Array.from({ length: n }, (_, j) => (j === dupCol ? 1 : 0));
+          }
+        }
+      } else if (mode === "inconsistent") {
+        for (let i = 0; i < m; i++) {
+          sanitizeNoIdentityRow(data[i], n);
+        }
+      }
+
+      buildMatrixInputs(m, n, data);
+      runWeightedSolver();
+    }
+
+    function clearMatrix() {
+      const m = parseInt(document.getElementById("rowsInput").value, 10);
+      const n = parseInt(document.getElementById("colsInput").value, 10);
+      if (isNaN(m) || isNaN(n) || m < 1 || n < 1) {
+        alert("列數與行數請輸入大於或等於 1 的整數。");
+        return;
+      }
+      document.getElementById("presetSelect").value = "";
+      buildMatrixInputs(m, n);
+      setUniformWeights(1);
+    }
+
+    function handlePresetChange() {
+      const val = document.getElementById("presetSelect").value;
+      if (val) {
+        loadPreset(val);
+      }
+    }
+
+    function loadPreset(name) {
+      let m, n, data, wData;
+      if (name === "ex31") {
+        m = 3; n = 3;
+        data = [
+          [0.5, 0.1, 0.6],
+          [1.0, 0.6, 0.8],
+          [0.2, 0.2, 0.1]
+        ];
+        wData = [
+          [0.6, 0.5, 0.5],
+          [0.5, 0.6, 0.2],
+          [0.2, 0.2, 1.0]
+        ];
+      } else if (name === "ex32") {
+        m = 4; n = 4;
+        data = [
+          [0.4, 0.9, 0.5, 0.7],
+          [0.8, 0.8, 0.8, 0.8],
+          [0.6, 1.0, 0.6, 0.9],
+          [0.3, 0.3, 0.3, 0.3]
+        ];
+        wData = [
+          [0.5, 0.1, 0.3, 0.1],
+          [0.5, 0.8, 0.6, 0.2],
+          [0.2, 0.6, 0.6, 0.2],
+          [0.7, 0.5, 0.6, 0.3]
+        ];
+      }
+      document.getElementById("rowsInput").value = m;
+      document.getElementById("colsInput").value = n;
+      buildMatrixInputs(m, n, data);
+      buildWeightInputs(n, wData);
+      runWeightedSolver();
+    }
+
+    function readMatrixAndWeights() {
+      const m = parseInt(document.getElementById("rowsInput").value, 10);
+      const n = parseInt(document.getElementById("colsInput").value, 10);
+      if (isNaN(m) || isNaN(n) || m < 1 || n < 1) {
+        throw new Error("列數與行數請輸入大於或等於 1 的整數。");
+      }
+      const A = [];
+      for (let i = 0; i < m; i++) {
+        const row = [];
+        for (let j = 0; j < n; j++) {
+          const v = parseFloat(document.getElementById(`cell_${i}_${j}`).value);
+          if (isNaN(v) || v < 0 || v > 1) {
+            throw new Error(`矩陣 A 第 ${i + 1} 列、第 ${j + 1} 行的數值必須介於 0 與 1 之間。`);
+          }
+          row.push(v);
+        }
+        A.push(row);
+      }
+
+      const W = [];
+      for (let i = 0; i < n; i++) {
+        const wRow = [];
+        for (let j = 0; j < n; j++) {
+          const wv = parseFloat(document.getElementById(`wcell_${i}_${j}`).value);
+          if (isNaN(wv) || wv <= 0) {
+            throw new Error(`權重矩陣 W 第 ${i + 1} 列、第 ${j + 1} 行的權重必須為大於 0 的正實數（w_ij > 0）。`);
+          }
+          wRow.push(wv);
+        }
+        W.push(wRow);
+      }
+      return { m, n, A, W };
+    }
+
+    function swapCols(A, kIdx) {
+      return A.map(row => {
+        const copy = [...row];
+        if (kIdx !== 0) {
+          const temp = copy[0];
+          copy[0] = copy[kIdx];
+          copy[kIdx] = temp;
+        }
+        return copy;
+      });
+    }
+
+    function swapVectorFirst(vec, kIdx) {
+      const copy = [...vec];
+      if (kIdx !== 0) {
+        const temp = copy[0];
+        copy[0] = copy[kIdx];
+        copy[kIdx] = temp;
+      }
+      return copy;
+    }
+
+    function computeRowM(row) {
+      if (row.length <= 1) return 0;
+      let maxVal = 0;
+      for (let j = 1; j < row.length; j++) {
+        if (row[j] > maxVal) maxVal = row[j];
+      }
+      return roundVal(maxVal);
+    }
+
+    function computeDList(Ak, wk) {
+      const w1 = wk[0];
+      return Ak.map(row => {
+        if (row.length <= 1) {
+          return roundVal(-w1 * row[0]);
+        }
+        let sumMin = 0;
+        for (let j = 1; j < row.length; j++) {
+          sumMin += wk[j] * Math.min(row[j], row[0]);
+        }
+        return roundVal(-w1 * row[0] + sumMin);
+      });
+    }
+
+    function getJPlusAndUPlus(Ak, alpha, i) {
+      const n = Ak[0].length;
+      const aAlpha1 = Ak[alpha][0];
+      const Jplus = [];
+      for (let j = 1; j < n; j++) {
+        const base = Math.min(Ak[alpha][j], aAlpha1);
+        if (Ak[i][j] > base + EPS) {
+          Jplus.push(j);
+        }
+      }
+      if (Jplus.length === 0) {
+        return { Jplus, uPlus: 1 };
+      }
+      const uPlus = roundVal(Math.min(...Jplus.map(j => Math.min(Ak[alpha][j], aAlpha1))));
+      return { Jplus, uPlus };
+    }
+
+    function buildStandardWeightedBranch(Ak, alpha, labelPrefix) {
+      const m = Ak.length;
+      const n = Ak[0].length;
+      const aAlpha1 = roundVal(Ak[alpha][0]);
+      const MAlpha = computeRowM(Ak[alpha]);
+      const vec = new Array(m);
+
+      if (n === 1) {
+        vec[alpha] = { low: aAlpha1, high: 1, maxFeasible: 1 };
+        for (let i = 0; i < m; i++) {
+          if (i !== alpha) {
+            vec[i] = { low: 0, high: 1, maxFeasible: 1 };
+          }
+        }
+        return {
+          label: `${labelPrefix}（&alpha; = ${alpha + 1}）`,
+          intervals: vec
+        };
+      }
+
+      if (aAlpha1 >= MAlpha - EPS) {
+        vec[alpha] = { low: aAlpha1, high: 1, maxFeasible: 1 };
+      } else {
+        vec[alpha] = { low: aAlpha1, high: aAlpha1, maxFeasible: aAlpha1 };
+      }
+
+      for (let i = 0; i < m; i++) {
+        if (i === alpha) continue;
+        const { Jplus, uPlus } = getJPlusAndUPlus(Ak, alpha, i);
+        if (Jplus.length === 0) {
+          vec[i] = { low: 0, high: 1, maxFeasible: 1 };
+        } else {
+          vec[i] = { low: 0, high: uPlus, maxFeasible: uPlus };
+        }
+      }
+
+      return {
+        label: `${labelPrefix}（&alpha; = ${alpha + 1}）`,
+        intervals: vec
+      };
+    }
+
+    function solveWeightedFREAt(Ak, wk) {
+      const m = Ak.length;
+      const n = Ak[0].length;
+      const w1 = wk[0];
+      const D = computeDList(Ak, wk);
+      const minD = roundVal(Math.min(...D));
+      const I_bar = [];
+      D.forEach((val, idx) => {
+        if (Math.abs(val - minD) < EPS) I_bar.push(idx);
+      });
+
+      let rowLoss = 0;
+      let ruleUsed = "";
+      const branches = [];
+
+      if (minD > EPS) {
+        rowLoss = roundVal(w1);
+        ruleUsed = "Case-I（min D<sub>i</sub>(w) &gt; 0，Theorem 2.2 零向量解）";
+        branches.push({
+          label: "唯一最佳 W-L<sub>1</sub> 近似解（零向量解）",
+          intervals: Array.from({ length: m }, () => ({ low: 0, high: 0, maxFeasible: 0 }))
+        });
+      } else if (minD < -EPS) {
+        const alpha0 = I_bar[0];
+        const EAlpha = roundVal(w1 + minD);
+        rowLoss = roundVal(Math.max(0, EAlpha));
+
+        if (Math.abs(EAlpha) < EPS) {
+          ruleUsed = "Case-II 精確解（E<sub>&alpha;</sub>(w) = 0，AF-II-3）";
+          I_bar.forEach(alpha => {
+            const vec = Array.from({ length: m }, (_, i) => {
+              if (i === alpha) return { low: 1, high: 1, maxFeasible: 1 };
+              if (I_bar.includes(i)) return { low: 0, high: 1, maxFeasible: 1 };
+              return { low: 0, high: 0, maxFeasible: 0 };
+            });
+            branches.push({
+              label: `精確解分支（&alpha; = ${alpha + 1}，AF-II-3）`,
+              intervals: vec
+            });
+          });
+        } else {
+          const aAlpha1 = roundVal(Ak[alpha0][0]);
+          const MAlpha = computeRowM(Ak[alpha0]);
+          const formulaTag = (n === 1 || aAlpha1 >= MAlpha - EPS) ? "AF-II-1" : "AF-II-2";
+          ruleUsed = `Case-II（min D<sub>i</sub>(w) &lt; 0，E<sub>&alpha;</sub>(w) = ${fmtNum(EAlpha)} &gt; 0，${formulaTag}）`;
+          I_bar.forEach(alpha => {
+            branches.push(buildStandardWeightedBranch(Ak, alpha, `最佳近似解分支（${formulaTag}）`));
+          });
+        }
+      } else {
+        rowLoss = roundVal(w1);
+        let sumW2ToN = 0;
+        for (let j = 1; j < n; j++) sumW2ToN += wk[j];
+        const diffSum = roundVal(-w1 + sumW2ToN);
+
+        if (n >= 2 && Math.abs(diffSum) < EPS) {
+          ruleUsed = "Case-III（min D<sub>i</sub>(w) = 0 且 &minus;w<sub>1</sub> + &sum;w<sub>j</sub> = 0，Theorem 2.5）";
+          I_bar.forEach(alpha => {
+            const aAlpha1 = roundVal(Ak[alpha][0]);
+            const MAlpha = computeRowM(Ak[alpha]);
+            if (aAlpha1 < MAlpha - EPS) {
+              const vec = Array.from({ length: m }, (_, i) => {
+                if (i === alpha) return { low: 0, high: aAlpha1, maxFeasible: aAlpha1 };
+                const { Jplus, uPlus } = getJPlusAndUPlus(Ak, alpha, i);
+                if (Jplus.length === 0) return { low: 0, high: 1, maxFeasible: 1 };
+                return { low: 0, high: Math.min(aAlpha1, uPlus), maxFeasible: Math.min(aAlpha1, uPlus) };
+              });
+              branches.push({
+                label: `參數區間分支（&alpha; = ${alpha + 1}，AF-III-3）`,
+                intervals: vec
+              });
+            } else {
+              const vecLow = Array.from({ length: m }, (_, i) => {
+                if (i === alpha) return { low: 0, high: aAlpha1, maxFeasible: aAlpha1 };
+                const { Jplus, uPlus } = getJPlusAndUPlus(Ak, alpha, i);
+                if (Jplus.length === 0) return { low: 0, high: 1, maxFeasible: 1 };
+                return { low: 0, high: Math.min(aAlpha1, uPlus), maxFeasible: Math.min(aAlpha1, uPlus) };
+              });
+              branches.push({
+                label: `下段區間分支（&alpha; = ${alpha + 1}，AF-III-4）`,
+                intervals: vecLow
+              });
+
+              const vecHigh = Array.from({ length: m }, (_, i) => {
+                if (i === alpha) return { low: aAlpha1, high: 1, maxFeasible: 1 };
+                const { Jplus, uPlus } = getJPlusAndUPlus(Ak, alpha, i);
+                if (Jplus.length === 0) return { low: 0, high: 1, maxFeasible: 1 };
+                return { low: 0, high: uPlus, maxFeasible: uPlus };
+              });
+              branches.push({
+                label: `上段區間分支（&alpha; = ${alpha + 1}，AF-III-4）`,
+                intervals: vecHigh
+              });
+            }
+          });
+        } else {
+          I_bar.forEach(alpha => {
+            const aAlpha1 = roundVal(Ak[alpha][0]);
+            const MAlpha = computeRowM(Ak[alpha]);
+            const formulaTag = (n === 1 || aAlpha1 >= MAlpha - EPS) ? "AF-III-1" : "AF-III-2";
+            branches.push(buildStandardWeightedBranch(Ak, alpha, `非零分支（${formulaTag}）`));
+          });
+          branches.push({
+            label: "零向量解分支（Theorem 2.4）",
+            intervals: Array.from({ length: m }, () => ({ low: 0, high: 0, maxFeasible: 0 }))
+          });
+          ruleUsed = `Case-III（min D<sub>i</sub>(w) = 0，Theorem 2.4）`;
+        }
+      }
+
+      return { D, minD, I_bar, rowLoss, ruleUsed, branches };
+    }
+
+    function buildQMatrixList(iterations) {
+      const perRowChoices = iterations.map(it => {
+        const seenKeys = new Set();
+        const uniqueBranches = [];
+        for (const b of it.branches) {
+          const key = b.intervals
+            .map(c => `${roundVal(c.low)}_${roundVal(c.high)}_${c.coupledTo ?? "none"}`)
+            .join("|");
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            uniqueBranches.push(b);
+          }
+        }
+        return uniqueBranches.length > 0 ? uniqueBranches : [it.branches[0]];
+      });
+
+      const combos = [];
+      const MAX_COMBOS = 24;
+
+      function dfs(rowIdx, current) {
+        if (combos.length >= MAX_COMBOS) return;
+        if (rowIdx === perRowChoices.length) {
+          combos.push([...current]);
+          return;
+        }
+        for (const choice of perRowChoices[rowIdx]) {
+          current.push(choice);
+          dfs(rowIdx + 1, current);
+          current.pop();
+          if (combos.length >= MAX_COMBOS) break;
+        }
+      }
+      dfs(0, []);
+
+      return combos.map((combo, idx) => ({
+        index: idx + 1,
+        matrix: combo.map(c => c.intervals),
+        hasCoupled: combo.some(c => c.hasCoupledParam)
+      }));
+    }
+
+    function maxMinComposeDetailed(Q_num, A) {
+      const n = Q_num.length;
+      const m = A.length;
+      const cols = A[0].length;
+      const res = Array.from({ length: n }, () => new Array(cols).fill(0));
+      const steps = [];
+
+      for (let k = 0; k < n; k++) {
+        for (let j = 0; j < cols; j++) {
+          let maxVal = 0;
+          const terms = [];
+          for (let i = 0; i < m; i++) {
+            const v = Math.min(Q_num[k][i], A[i][j]);
+            if (v > maxVal) maxVal = v;
+            terms.push(`min(${fmtNum(Q_num[k][i])},${fmtNum(A[i][j])})`);
+          }
+          res[k][j] = roundVal(maxVal);
+          steps.push({
+            pos: `(${k + 1},${j + 1})`,
+            expr: `max(${terms.join(", ")})`,
+            val: fmtNum(res[k][j])
+          });
+        }
+      }
+      return { matrix: res, steps };
+    }
+
+    function renderCleanMatrixTable(rowsData, isInterval = false) {
+      let html = `<div class="matrix-bracket-box"><table class="matrix-table"><tbody>`;
+      rowsData.forEach((row, rIdx) => {
+        html += `<tr>`;
+        row.forEach(cell => {
+          if (isInterval) {
+            html += `<td class="interval-cell">${fmtCellWithParam(cell, rIdx)}</td>`;
+          } else {
+            html += `<td class="mono">${fmtNum(cell)}</td>`;
+          }
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table></div>`;
+      return html;
+    }
+
+    function renderAlignedRangeTable(matrix, n, m) {
+      const rowsHtml = [];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < m; c++) {
+          const cell = matrix[r][c];
+          rowsHtml.push(`
+            <tr>
+              <td class="pos-col">(${r + 1},${c + 1})</td>
+              <td class="interval-col">${fmtBracketInterval(cell.low, cell.high)}</td>
+              <td class="desc-col">${fmtRangePhrase(cell, r)}</td>
+            </tr>
+          `);
+        }
+      }
+
+      return `
+        <div class="compose-step-panel">
+          <table class="range-align-table">
+            <tbody>${rowsHtml.join("")}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAlignedComposeTable(heading, steps) {
+      const rowsHtml = steps
+        .map(s => `
+          <div class="compose-step-row">
+            <span class="compose-pos-badge">${s.pos}</span>
+            <span class="compose-expr-text">${s.expr}</span>
+            <span class="compose-res-pill">= ${s.val}</span>
+          </div>
+        `)
+        .join("");
+
+      return `
+        <div class="compose-step-panel">
+          <div class="compose-step-heading">${heading}</div>
+          <div class="compose-step-list">${rowsHtml}</div>
+        </div>
+      `;
+    }
+
+    function runWeightedSolver() {
+      let parsed;
+      try {
+        parsed = readMatrixAndWeights();
+      } catch (err) {
+        alert(err.message);
+        return;
+      }
+
+      const { m, n, A, W } = parsed;
+      const iterations = [];
+      let totalWeightedLoss = 0;
+
+      for (let k = 0; k < n; k++) {
+        const Ak = swapCols(A, k);
+        const wk = swapVectorFirst(W[k], k);
+        const res = solveWeightedFREAt(Ak, wk);
+        totalWeightedLoss = roundVal(totalWeightedLoss + res.rowLoss);
+
+        iterations.push({
+          k: k + 1,
+          Ak,
+          wk,
+          ...res
+        });
+      }
+
+      const isConsistent = Math.abs(totalWeightedLoss) < EPS;
+
+      const bannerEl = document.getElementById("systemStatusBanner");
+      const meaningPanel1 = document.getElementById("meaningPanel1");
+      bannerEl.className = `status-banner ${isConsistent ? "banner-consistent" : "banner-inconsistent"}`;
+
+      if (isConsistent) {
+        bannerEl.innerHTML = `
+          <span class="status-item">精確解：有</span>
+          <span class="status-sep">｜</span>
+          <span class="status-item">系統狀態：相容</span>
+          <span class="status-sep">｜</span>
+          <span class="status-item">最佳 W-L<sub>1</sub> 近似解：精確解（&#x1D507;<sub>1</sub> = 0）</span>
+        `;
+      } else {
+        bannerEl.innerHTML = `
+          <span class="status-item">精確解：沒有</span>
+          <span class="status-sep">｜</span>
+          <span class="status-item">系統狀態：不相容</span>
+          <span class="status-sep">｜</span>
+          <span class="status-item">最佳 W-L<sub>1</sub> 近似解：總距離 = ${fmtNum(totalWeightedLoss)}</span>
+        `;
+      }
+
+      meaningPanel1.innerHTML = `
+        <p><strong>「最佳 W-L<sub>1</sub> 近似解」的專業白話說明</strong></p>
+        <p>在模糊反推（如逆模糊關係方程 Q &circ; A &approx; I）中，系統常常找不到完全精準對齊的解（即不存在 Q 讓 Q &circ; A = I 剛好成立）。這時我們改找「最接近、誤差最小」的 Q：</p>
+        <ul class="meaning-symbol-list">
+          <li><strong>L<sub>1</sub> 距離（絕對誤差總和）：</strong>把每個位置算出來與目標值之間的差距取絕對值再加總，直覺上就是「總偏差量」。</li>
+          <li><strong>加權 W（重要程度比重）：</strong>因為不同位置或不同條件的誤差對整體影響不一樣，權重矩陣 W（所有元素皆為正數）就是用來替各處的誤差分配「輕重」。</li>
+          <li><strong>白話總結：</strong>最佳 W-L<sub>1</sub> 近似解，就是在「各處誤差按權重 W 加總起來最小」的前提下，所有能達到這個最低總誤差的 Q 矩陣解集合。在應用上，它能找出最貼近目標、且兼顧重點條件的逆關係矩陣，同時避免傳統最小化 L<sub>1</sub> 誤差時容易出現整列為零的不良解。</li>
+        </ul>
+      `;
+
+      const leftHeadingTitle = isConsistent ? "精確解" : "最佳解";
+      const qList = buildQMatrixList(iterations);
+      const qUnifiedContainer = document.getElementById("qUnifiedGroupsContainer");
+
+      qUnifiedContainer.innerHTML = qList
+        .map(item => {
+          const qMin = item.matrix.map(row => row.map(cell => cell.low));
+          const qMax = item.matrix.map(row =>
+            row.map(cell => (cell.maxFeasible !== undefined ? cell.maxFeasible : cell.high))
+          );
+          const minComp = maxMinComposeDetailed(qMin, A);
+          const maxComp = maxMinComposeDetailed(qMax, A);
+          const isMatch = matricesEqual(minComp.matrix, maxComp.matrix);
+
+          const groupTitle = `第 ${item.index} 組`;
+
+          const badgeHtml = isMatch
+            ? `<span class="sync-status-tag-ok">&#10004; 最小與最大 Q 合成結果一致</span>`
+            : `<span class="sync-status-tag-warn">&#9888; 最小與最大 Q 合成結果存在差異</span>`;
+
+          const paramHintHtml = item.hasCoupled
+            ? `<div class="param-hint-tag">有 <strong>(&le; <strong>q<sub>r,c</sub></strong>)</strong> 標示的位置，代表這格會跟著同一列主導值 <strong>q<sub>r,c</sub></strong> 一起變動（也就是 0 &le; 這格 &le; <strong>q<sub>r,c</sub></strong>），括號內顯示的是它最大可達到的數值範圍。</div>`
+            : ``;
+
+          return `
+            <div class="q-group-card">
+              <div class="q-group-header">
+                <span class="q-group-name">${groupTitle}</span>
+                ${badgeHtml}
+              </div>
+
+              <div class="group-split-grid">
+                <!-- 左半部：精確解（或最佳解） -->
+                <div class="split-col-box">
+                  <h3 class="split-col-heading">${leftHeadingTitle}</h3>
+
+                  <div class="inner-matrix-block">
+                    <div class="inner-sub-label">最佳 Q 矩陣</div>
+                    ${paramHintHtml}
+                    <div class="matrix-wrapper">
+                      ${renderCleanMatrixTable(item.matrix, true)}
+                    </div>
+                  </div>
+
+                  <details class="verify-details">
+                    <summary>各位置的數值範圍</summary>
+                    ${renderAlignedRangeTable(item.matrix, n, m)}
+                  </details>
+                </div>
+
+                <!-- 右半部：最小最大合成結果 -->
+                <div class="split-col-box">
+                  <h3 class="split-col-heading">最小最大合成結果</h3>
+
+                  <div class="right-q-pair-grid">
+                    <div class="q-compose-card">
+                      <div class="inner-sub-label">最小 Q 矩陣</div>
+                      <div class="matrix-wrapper">${renderCleanMatrixTable(qMin, false)}</div>
+
+                      <div class="compose-result-divider">
+                        <div class="inner-sub-label">合成結果</div>
+                        <div class="matrix-wrapper">${renderCleanMatrixTable(minComp.matrix, false)}</div>
+                      </div>
+
+                      <details class="verify-details">
+                        <summary>合成計算步驟</summary>
+                        ${renderAlignedComposeTable("最小 Q 合成逐格計算", minComp.steps)}
+                      </details>
+                    </div>
+
+                    <div class="q-compose-card">
+                      <div class="inner-sub-label">最大 Q 矩陣</div>
+                      <div class="matrix-wrapper">${renderCleanMatrixTable(qMax, false)}</div>
+
+                      <div class="compose-result-divider">
+                        <div class="inner-sub-label">合成結果</div>
+                        <div class="matrix-wrapper">${renderCleanMatrixTable(maxComp.matrix, false)}</div>
+                      </div>
+
+                      <details class="verify-details">
+                        <summary>合成計算步驟</summary>
+                        ${renderAlignedComposeTable("最大 Q 合成逐格計算", maxComp.steps)}
+                      </details>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const iterContainer = document.getElementById("iterationsContainer");
+      const step0Html = `
+        <div class="step-boundary-box">
+          <strong>Section 3 初始化：</strong>將系統 Q &circ; A = I 拆解為 <span class="mono">k = 1</span> 至 <span class="mono">${n}</span> 個子問題 <span class="mono">Q<sub>(k)</sub> &circ; A = e<sub>k</sub></span>，並搭配對應權重列 <span class="mono">W<sub>(k)</sub></span> 進行求解。
+        </div>
+      `;
+
+      const loopCardsHtml = iterations
+        .map(it => {
+          const dChips = it.D
+            .map((val, idx) => `<span class="e-chip">D<sub>${idx + 1}</sub>(w) = ${fmtNum(val)}</span>`)
+            .join("");
+          const iBarStr = it.I_bar.length > 0 ? `{ ${it.I_bar.map(idx => idx + 1).join(", ")} }` : "空集合";
+          const wkStr = `(${it.wk.map(v => fmtNum(v)).join(", ")})`;
+          const branchesHtml = it.branches
+            .map(b => {
+              const vecText = `(${b.intervals.map(c => fmtBracketInterval(c.low, c.high)).join(", ")})`;
+              return `<div class="solution-branch">
+                <strong>${b.label}：</strong><span class="mono">${vecText}</span>
+              </div>`;
+            })
+            .join("");
+
+          return `
+            <div class="iteration-card">
+              <div class="iteration-header">
+                <span>第 ${it.k} 列子問題（k = ${it.k}，W<sub>(${it.k})</sub><sup>(1,${it.k})</sup> = ${wkStr}）</span>
+                <span class="badge">${it.ruleUsed}</span>
+              </div>
+              <div class="metrics-grid">
+                <div class="metrics-grid-wide">
+                  <span class="metric-label">各列加權指標 D<sub>i</sub>(w)：</span>
+                  <div class="e-list-wrap">${dChips}</div>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">最小值 min D<sub>i</sub>(w)</span>
+                  <span class="metric-val">${fmtNum(it.minD)}</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">指標集合 I&#772;(w)</span>
+                  <span class="metric-val">${iBarStr}</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">本列加權 L<sub>1</sub> 距離</span>
+                  <span class="metric-val">${fmtNum(it.rowLoss)}</span>
+                </div>
+              </div>
+              <div class="branches-wrap">${branchesHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const step3Html = `
+        <div class="step-boundary-box">
+          <strong>Section 3 彙整：</strong>已完成 <span class="mono">k = 1</span> 至 <span class="mono">${n}</span> 全部子問題求解，組合為 <span class="mono">n &times; m</span> 矩陣 <span class="mono">Q</span>，總加權距離為 <span class="mono">${fmtNum(totalWeightedLoss)}</span>。
+        </div>
+      `;
+
+      iterContainer.innerHTML = step0Html + loopCardsHtml + step3Html;
+
+      document.getElementById("hammingQuickBadge").textContent = `總距離 = ${fmtNum(totalWeightedLoss)}`;
+      const perRowItems = iterations
+        .map(it => `<li>第 ${it.k} 列子問題（k = ${it.k}）加權 L<sub>1</sub> 距離：<span class="mono"><strong>${fmtNum(it.rowLoss)}</strong></span></li>`)
+        .join("");
+
+      document.getElementById("hammingContainer").innerHTML = `
+        <div class="hamming-total-box">
+          <div>
+            <strong>總加權 L<sub>1</sub> 距離 &#x1D507;<sub>1</sub>(W, Q&circ;A, I)：</strong>
+            <span class="mono" style="font-size: 1.24rem; font-weight: 800; color: var(--primary);">${fmtNum(totalWeightedLoss)}</span>
+          </div>
+          <ul class="hamming-row-list">${perRowItems}</ul>
+        </div>
+      `;
+
+      document.getElementById("qResultSection").style.display = "block";
+    }
+
+    window.onload = function () {
+      const m = parseInt(document.getElementById("rowsInput").value, 10) || 3;
+      const n = parseInt(document.getElementById("colsInput").value, 10) || 3;
+      document.getElementById("presetSelect").value = "";
+      buildMatrixInputs(m, n);
+      buildWeightInputs(n);
+    };
+  </script>
+</body>
+</html>
